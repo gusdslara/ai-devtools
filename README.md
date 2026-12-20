@@ -1,25 +1,29 @@
 # ai-devtools (`devctl`)
 
-Cross-session dev process orchestrator for **Agy**, **Claude Code**, and **Termux / Linux** shells.
+Cross-session dev process orchestrator for **Agy**, **Claude Code**, and **Termux / Linux** shells — written in **Rust** for minimal RAM/CPU overhead and sub-millisecond startup.
 
 Tracks running dev servers, watch builds, and JVM/backend processes (`npm run dev`, `vite`, `ng serve`, `sv`, `java -jar`, `mvn`, `gradle`, `cargo`, `go`, `uvicorn`, `php artisan serve`, `postgres`, etc.) across all sessions so you never lose track of which session started a process or leave forgotten servers/compilations running.
 
 ## Features
-- **Zero external dependencies** (pure Python 3.11+).
-- **Session ownership tracking**: Walks `/proc/<pid>` ancestors to tag processes with `agy:<pid>`, `claude:<pid>`, `tmux:%pane` / `shell:<pid>`, or `orphan`.
-- **Hybrid tracking**: Combines explicit `devctl run` managed processes (with persistent logs and atomic `fcntl.flock` registry) with live `/proc` auto-discovery.
+- **Native Rust binary**: Zero runtime dependencies, LTO + size-optimized release build.
+- **Session ownership tracking**: Walks `/proc/<pid>` ancestors to tag processes with `agy:<id>`, `claude:<id>`, `shell:<ident>`, or `orphan`.
+- **Hybrid tracking**: Combines explicit `devctl run` managed processes (with persistent logs and atomic `flock` registry) with live `/proc` auto-discovery and wrapper-chain collapsing.
 - **Cross-session hooks**:
   - `devctl hook-session-start` for Agy & Claude `SessionStart` context injection.
   - `devctl hook-pre-tool` for `PreToolUse` duplicate dev-server/build warnings.
-- **Termux-ready**: Works without `proot` or `/proc/net/tcp` access by parsing command lines and startup log banners for ports.
+- **Termux-ready**: Works without `proot` or `/proc/net/tcp` access by parsing command lines, environment variables, and startup log banners for ports.
+
+## Build & Install
+
+```bash
+cargo build --release
+mkdir -p ~/.local/bin
+ln -sf "$(pwd)/target/release/devctl" ~/.local/bin/devctl
+```
 
 ## Quick Start
 
 ```bash
-# Link into ~/.local/bin
-mkdir -p ~/.local/bin
-ln -sf "$(pwd)/devctl.py" ~/.local/bin/devctl
-
 # Check what is running across all sessions
 devctl status
 devctl status --compact
@@ -40,5 +44,5 @@ devctl doctor
 ## Running Tests
 
 ```bash
-python3 -m unittest -v
+cargo test
 ```

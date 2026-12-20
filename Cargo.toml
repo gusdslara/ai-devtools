@@ -1,0 +1,17 @@
+[package]
+name = "devctl"
+version = "0.2.0"
+edition = "2021"
+description = "Cross-session dev process orchestrator for Termux"
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
